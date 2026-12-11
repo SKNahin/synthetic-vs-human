@@ -1,0 +1,99 @@
+# =============================================================================
+# SMOKE TEST  - exercises every stage of the pipeline in a few minutes on one
+# small GPU (or on CPU with GEN_BACKEND=hf). Numbers are meaningless; this only
+# verifies that the code, data paths and launchers work before burning GPU-hours.
+# =============================================================================
+name: smoke
+seed: 42
+extra_seeds: [43]
+
+paths:
+  data_dir: data_smoke
+  runs_dir: runs_smoke
+  results_dir: results_smoke
+
+models:   # the same small model twice; tinyB is given a different "family" so that both the
+          # same-family and the cross-family code paths are exercised
+  tinyA: {hf_id: Qwen/Qwen2.5-0.5B-Instruct, family: qwen,  size_b: 0.5}
+  tinyB: {hf_id: Qwen/Qwen2.5-0.5B-Instruct, family: qwenB, size_b: 0.5}
+
+generators: [tinyA, tinyB]
+targets:    [tinyA]
+
+data:
+  dolly_id: databricks/databricks-dolly-15k
+  ifeval_id: google/IFEval
+  n_seed: 32
+  n_human: 24
+  n_synthetic: 24
+  spare_frac: 0.25
+  min_seeds_per_category: 4
+  max_demo_words: 120
+
+generation:
+  backend: vllm
+  demos_per_prompt: 4
+  temperature: 0.7
+  top_p: 0.95
+  max_new_tokens: 256
+  instruction_max_new_tokens: 128
+  answer_max_new_tokens: 192
+  max_model_len: 4096
+  batch_size: 32
+  overshoot: 2.0
+  max_rounds: 12
+  gpu_memory_utilization: 0.60
+  tensor_parallel_size: 1
+  rouge_threshold: 0.7
+  min_words: 4
+  max_words: 150
+
+training:
+  epochs: 1
+  global_batch_size: 8
+  per_device_batch_size: 2
+  learning_rate: 1.0e-4  # LoRA adapters typically need a higher LR than full fine-tuning
+  lr_scheduler: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  max_seq_len: 512
+  gradient_checkpointing: false
+  optim: adamw_torch
+  model_dtype: auto
+  finetuning_method: lora
+  lora_r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  large_model_threshold_b: 5
+  num_gpus_small: 1
+  num_gpus_large: 1
+  deepspeed_small: null
+  deepspeed_large: null
+
+evaluation:
+  backend: vllm
+  n_prompts: 8
+  max_new_tokens: 256
+  max_model_len: 2048
+  gpu_memory_utilization: 0.60
+  tensor_parallel_size: 1
+  dtype: bfloat16
+
+contamination:
+  rouge_threshold: 0.7
+  ngram: 13
+  rerun_if_identical: false
+
+experiments:
+  baselines: true
+  main_matrix: true
+  contamination_ablation: true
+  multi_seed: true
+  key_conditions: same_family_plus_human
+  mixtures:
+    enabled: true
+    targets: [tinyA]
+    synthetic_fracs: [0.5]
+    all_seeds: false

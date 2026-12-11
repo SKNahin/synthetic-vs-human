@@ -1,0 +1,21 @@
+# data / outputs
+data/
+runs/
+results/
+third_party/instruction_following_eval/
+hf_cache/
+*.log
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+# env
+.env
+.venv/
+# test / alternate-config outputs
+data_*/
+runs_*/
+results_*/
+tiny_model/
+configs/_*.yaml

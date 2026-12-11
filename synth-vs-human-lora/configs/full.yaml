@@ -1,0 +1,124 @@
+# =============================================================================
+# FULL EXPERIMENT  (proposal Sections 3-6)
+#   4 generators x 4 targets  +  4 human baselines   = 20 main runs (seed 42)
+#   12 contamination-ablation runs (key conditions, cleaned data)
+#   12 key conditions x 2 extra seeds                 = 24 runs
+#   2 targets x 3 mixtures x 3 seeds                  = 18 runs
+#   + 4 original-model (no fine-tuning) baselines
+# =============================================================================
+name: full
+seed: 42
+# Train each condition once.  Uncertainty is estimated from repeated sampled
+# inference, not repeated fine-tuning runs.
+extra_seeds: []
+
+paths:
+  data_dir: data
+  runs_dir: runs
+  results_dir: results
+
+# Model registry. `size_b` decides single-GPU vs multi-GPU(DeepSpeed) training.
+models:
+  qwen3b:  {hf_id: Qwen/Qwen2.5-3B-Instruct,        family: qwen,  size_b: 3}
+  qwen7b:  {hf_id: Qwen/Qwen2.5-7B-Instruct,        family: qwen,  size_b: 7}
+  llama3b: {hf_id: meta-llama/Llama-3.2-3B-Instruct, family: llama, size_b: 3}
+  llama8b: {hf_id: meta-llama/Llama-3.1-8B-Instruct, family: llama, size_b: 8}
+
+generators: [qwen3b, qwen7b, llama3b, llama8b]
+targets:    [qwen3b, qwen7b, llama3b, llama8b]
+
+data:
+  dolly_id: databricks/databricks-dolly-15k
+  ifeval_id: google/IFEval
+  squad_v2_id: rajpurkar/squad_v2
+  n_seed: 100            # Self-Instruct seed examples (stratified by Dolly category)
+  n_human: 2000          # size-matched human-written training set
+  n_synthetic: 2000      # valid synthetic examples per generator
+  spare_frac: 0.15       # extra clean examples kept as a replacement pool (contamination ablation)
+  min_seeds_per_category: 8
+  max_demo_words: 250    # only examples this short are eligible as in-context demos
+
+generation:              # two-stage instruction-then-answer generation (vLLM)
+  backend: vllm          # vllm | hf
+  demos_per_prompt: 4    # instruction-only, human-written seed tasks from one category
+  temperature: 0.7
+  top_p: 0.95
+  max_new_tokens: 1024
+  instruction_max_new_tokens: 256
+  answer_max_new_tokens: 768
+  max_model_len: 8192
+  batch_size: 512        # prompts per vLLM call
+  overshoot: 1.6         # request this x the remaining quota per round (expect ~40% rejection)
+  max_rounds: 80
+  gpu_memory_utilization: 0.90
+  tensor_parallel_size: 1
+  rouge_threshold: 0.7   # Self-Instruct: discard if ROUGE-L with any existing instruction > 0.7
+  min_words: 4           # Self-Instruct: discard instructions with <= 3 words
+  max_words: 150         # Self-Instruct: discard instructions with > 150 words
+
+training:                # LoRA adapter fine-tuning; base-model weights remain frozen
+  epochs: 3
+  # Tuned for the available B200 GPUs: 16 examples/device. The 7B/8B
+  # targets use 2 GPUs (global batch 64); 3B targets use one GPU and
+  # accumulate for four micro-batches to reach the same global batch.
+  global_batch_size: 64
+  per_device_batch_size: 16
+  learning_rate: 1.0e-4  # LoRA adapters typically need a higher LR than full fine-tuning
+  lr_scheduler: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  max_seq_len: 2048
+  gradient_checkpointing: true
+  optim: adamw_torch
+  model_dtype: auto      # auto -> bf16 when CUDA supports it, otherwise fp32
+  finetuning_method: lora
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  large_model_threshold_b: 5   # models larger than this use num_gpus_large + deepspeed_large
+  # Use both GPUs when the allocation exposes them; the manifest caps this to
+  # the visible count, so the same config safely falls back to one GPU.
+  num_gpus_small: 2
+  num_gpus_large: 2
+  deepspeed_small: null                           # e.g. configs/deepspeed/zero2_offload.json for 40GB GPUs
+  # B200 memory is ample for 3B/7B/8B LoRA with two-GPU DDP.  Keep this null:
+  # the cluster CUDA toolkit (13.2) differs from torch's CUDA build (12.8),
+  # which prevents DeepSpeed's CPU Adam extension from compiling.
+  deepspeed_large: null
+
+evaluation:              # IFEval (Zhou et al. 2023), strict prompt- and instruction-level accuracy
+  backend: vllm
+  hf_batch_size: 16      # LoRA evaluation fallback: sized for the available B200 GPUs
+  n_prompts: null        # null = all 541 prompts
+  max_new_tokens: 1280
+  max_model_len: 4096
+  gpu_memory_utilization: 0.90
+  tensor_parallel_size: 1
+  dtype: bfloat16      # vLLM dtype for the fine-tuned checkpoints
+  n_trials: 3
+  sampling_temperature: 0.7
+  sampling_top_p: 0.95
+  squad_n_examples: 1000       # fixed answerable SQuAD-v2 validation subset
+  squad_seed: 2027
+  squad_max_new_tokens: 32
+  squad_max_model_len: 4096
+
+contamination:           # Ablation 1
+  rouge_threshold: 0.7   # near-duplicate if ROUGE-L(train instruction, IFEval prompt) >= this
+  ngram: 13              # ... or if they share any 13-gram (GPT-3 style)
+  rerun_if_identical: false   # if cleaning removed nothing, reuse the main run instead of retraining
+
+experiments:
+  baselines: true
+  main_matrix: true
+  contamination_ablation: true
+  multi_seed: false
+  # "key conditions" = for each target: human data + every same-family generator (incl. itself) -> 4 x 3 = 12
+  key_conditions: same_family_plus_human
+  mixtures:                # Ablation 2
+    enabled: true
+    targets: [qwen3b, llama3b]
+    synthetic_fracs: [0.25, 0.5, 0.75]
+    all_seeds: false       # train each mixture once; evaluate it 3 times
