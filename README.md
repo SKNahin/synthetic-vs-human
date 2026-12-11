@@ -1,4 +1,4 @@
-# Does It Matter Who Writes the Instructions? (LoRA)
+# Does It Matter Who Writes the Instructions?
 
 LoRA fine-tuning study comparing Self-Instruct synthetic data against human-written instruction data (Dolly-15k) across Qwen2.5 (3B/7B) and Llama 3 (3.2-3B / 3.1-8B).
 
