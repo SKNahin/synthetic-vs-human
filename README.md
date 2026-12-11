@@ -66,8 +66,3 @@ All experiments are launched from the repository root via `./run_all.sh`:
 ```
 
 See `./run_all.sh --help` for all options and environment variables.
-
-## Documentation
-
-- **Full-Parameter SFT**: [synth-vs-human/README.md](synth-vs-human/README.md), [synth-vs-human/report.md](synth-vs-human/report.md)
-- **LoRA Study**: [synth-vs-human-lora/README.md](synth-vs-human-lora/README.md), [synth-vs-human-lora/paper.md](synth-vs-human-lora/paper.md), [synth-vs-human-lora/paper_in_details.md](synth-vs-human-lora/paper_in_details.md)
