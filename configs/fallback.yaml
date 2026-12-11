@@ -1,10 +1,6 @@
-# =============================================================================
-# SINGLE-GPU FALLBACK  (proposal Section 6, "Single-GPU fallback", < 2 hours)
-#   Qwen2.5-3B-Instruct generates 250 examples.
-#   Llama-3.2-1B-Instruct is fully fine-tuned for 1 epoch on
-#     (a) 250 human-written examples and (b) 250 synthetic examples,
-#   and both (plus the untuned model) are evaluated on 100 IFEval prompts.
-# =============================================================================
+# Single-GPU fallback (< 2 hours)
+# Qwen2.5-3B-Instruct generates 250 examples; Llama-3.2-1B-Instruct is
+# fine-tuned on 250 human vs. 250 synthetic examples and evaluated on 100 IFEval prompts.
 name: fallback
 seed: 42
 extra_seeds: []

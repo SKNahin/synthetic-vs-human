@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Step 6 - Full fine-tuning of one target model on one dataset (proposal Sec. 3, 6).
+"""Step 6 - LoRA adapter fine-tuning of one target model on one dataset.
 
 Hugging Face Transformers ``Trainer``; identical hyper-parameters across data
 conditions for a given target:
@@ -11,7 +11,8 @@ Single GPU:  python scripts/06_finetune.py --config configs/full.yaml --model Qw
                  --data data/dolly/human_2000.jsonl --run_id qwen3b__human__s42 --seed 42
 Multi GPU :  torchrun --nproc_per_node 2 scripts/06_finetune.py ... --deepspeed configs/deepspeed/zero3.json
 
-Output: <runs_dir>/<run_id>/model/  (weights + tokenizer)  and  train_summary.json
+Output: <runs_dir>/<run_id>/model/ (final LoRA adapter + tokenizer only) and
+train_summary.json. No optimizer, scheduler, or intermediate training state is saved.
 """
 from __future__ import annotations
 
@@ -52,7 +53,6 @@ def main():
     ap.add_argument("--per_device_batch_size", type=int, default=None)
     ap.add_argument("--model_dtype", default=None, help="auto | float32 | bfloat16")
     ap.add_argument("--optim", default=None)
-    ap.add_argument("--save_dtype", default="bfloat16", help="dtype of the saved checkpoint (single-GPU path)")
     ap.add_argument("--max_examples", type=int, default=None, help="debug: truncate the dataset")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
@@ -83,8 +83,9 @@ def main():
     use_ds = bool(args.deepspeed)
     dtype_name = (args.model_dtype or tr.get("model_dtype", "auto"))
     if dtype_name == "auto":
-        # fp32 master weights on single-GPU; bf16 params when DeepSpeed keeps fp32 optimizer states
-        dtype_name = "bfloat16" if use_ds else "float32"
+        # Adapter training needs no fp32 base-model master copy. Prefer bf16 on
+        # supported CUDA hardware; retain fp32 only for CPU/older accelerators.
+        dtype_name = "bfloat16" if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else "float32"
     torch_dtype = getattr(torch, dtype_name)
     bf16_ok = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
     if is_main_process():
@@ -92,7 +93,7 @@ def main():
                  f"world_size={ws} per_device={per_dev} grad_accum={grad_accum} dtype={dtype_name} "
                  f"deepspeed={args.deepspeed or '-'} bf16_autocast={bf16_ok}")
 
-    # ------------------------------------------------------------------ data
+    # data
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
@@ -130,7 +131,7 @@ def main():
                  f"{n_tok} tokens, {n_sup} supervised; ~{steps_per_epoch} steps/epoch, "
                  f"{math.ceil(steps_per_epoch*epochs)} total")
 
-    # ------------------------------------------------------------------ trainer args (before the model:
+    # trainer args (before the model:
     # with DeepSpeed ZeRO-3 this lets transformers load the weights directly in partitioned form)
     targs = make_training_args(
         output_dir=str(run_dir / "trainer"),
@@ -159,12 +160,19 @@ def main():
         ddp_find_unused_parameters=False,
         disable_tqdm=not is_main_process(),
     )
-    # ------------------------------------------------------------------ model
+    # model
     model = AutoModelForCausalLM.from_pretrained(args.model, attn_implementation=_attn_impl(torch_dtype),
                                                  **dtype_kwargs(torch_dtype))
     model.config.use_cache = False
     if getattr(model.config, "pad_token_id", None) is None:
         model.config.pad_token_id = tokenizer.pad_token_id
+
+    model, lora_info = add_lora_adapters(model, tr)
+    if is_main_process():
+        log.info("LoRA: rank=%d alpha=%d dropout=%.3f trainable=%s / total=%s (%.4f%%)",
+                 lora_info["r"], lora_info["alpha"], lora_info["dropout"],
+                 f"{lora_info['trainable_params']:,}", f"{lora_info['total_params']:,}",
+                 100 * lora_info["trainable_params"] / max(1, lora_info["total_params"]))
 
     collator = DataCollatorForSeq2Seq(tokenizer, model=None, padding=True, label_pad_token_id=-100,
                                       pad_to_multiple_of=8)
@@ -177,21 +185,14 @@ def main():
     result = trainer.train()
     train_time = time.time() - t_train
 
-    # ------------------------------------------------------------------ save
-    if not use_ds and args.save_dtype != "float32" and torch.cuda.is_available():
-        # fp32 master weights were used for training; store the checkpoint in bf16 (what vLLM will run in)
-        trainer.model.to(getattr(torch, args.save_dtype))
-    trainer.save_model(str(model_dir))  # ZeRO-3: gathers 16-bit weights (stage3_gather_16bit_weights_on_model_save)
+    # save only the final adapter, never full base weights/states.
+    # PeftModel.save_pretrained writes adapter_model.safetensors + adapter_config.json.
+    if trainer.is_world_process_zero():
+        trainer.model.save_pretrained(str(model_dir), safe_serialization=True)
+    if ws > 1:
+        trainer.accelerator.wait_for_everyone()
     if is_main_process():
         tokenizer.save_pretrained(str(model_dir))
-        # make sure the saved config enables the KV cache again for inference
-        try:
-            cfg_path = model_dir / "config.json"
-            c = json.loads(cfg_path.read_text())
-            c["use_cache"] = True
-            cfg_path.write_text(json.dumps(c, indent=2))
-        except Exception as e:  # pragma: no cover
-            log.warning(f"could not patch use_cache in config.json: {e}")
         logs = [l for l in trainer.state.log_history if "loss" in l]
         summary = {
             "run_id": args.run_id, "model": args.model, "data": args.data, "data_sha1": file_sha1(args.data),
@@ -200,6 +201,7 @@ def main():
             "per_device_batch_size": per_dev, "grad_accum": grad_accum, "world_size": ws,
             "learning_rate": targs.learning_rate, "max_seq_len": max_len, "dtype": dtype_name,
             "deepspeed": args.deepspeed, "optim": targs.optim, "global_steps": trainer.state.global_step,
+            "finetuning_method": "lora", "lora": lora_info,
             "train_loss": result.training_loss, "final_logged_loss": logs[-1]["loss"] if logs else None,
             "train_runtime_s": train_time, "sec_per_step": train_time / max(1, trainer.state.global_step),
             "gpu_count": torch.cuda.device_count(), "gpu_name": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
@@ -241,6 +243,34 @@ def _attn_impl(torch_dtype):
         return "flash_attention_2"
     except Exception:
         return "sdpa"
+
+
+def add_lora_adapters(model, training_cfg):
+    """Freeze the base model and attach the configured causal-LM LoRA adapters."""
+    if training_cfg.get("finetuning_method", "lora") != "lora":
+        raise SystemExit("This LoRA pipeline requires training.finetuning_method: lora")
+    try:
+        from peft import LoraConfig, TaskType, get_peft_model
+    except ImportError as e:
+        raise SystemExit("PEFT is required for this pipeline; run `pip install -r requirements.txt`.") from e
+    targets = list(training_cfg.get("lora_target_modules") or [])
+    if not targets:
+        raise SystemExit("training.lora_target_modules must name at least one projection module")
+    if getattr(model, "enable_input_require_grads", None):
+        model.enable_input_require_grads()
+    lora_cfg = LoraConfig(
+        task_type=TaskType.CAUSAL_LM,
+        r=int(training_cfg.get("lora_r", 16)),
+        lora_alpha=int(training_cfg.get("lora_alpha", 32)),
+        lora_dropout=float(training_cfg.get("lora_dropout", 0.05)),
+        target_modules=targets,
+        bias="none",
+    )
+    model = get_peft_model(model, lora_cfg)
+    total = sum(p.numel() for p in model.parameters())
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    return model, {"r": lora_cfg.r, "alpha": lora_cfg.lora_alpha, "dropout": lora_cfg.lora_dropout,
+                   "target_modules": targets, "trainable_params": trainable, "total_params": total}
 
 
 if __name__ == "__main__":

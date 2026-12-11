@@ -8,19 +8,15 @@ triton_cache/
 triton_cache_b200_lora_fix/
 *.log
 log.txt
-
 # python
 __pycache__/
 *.pyc
 .pytest_cache/
 *.egg-info/
-
 # Python startup patch is source code; do not ignore sitecustomize.py.
-
 # env
 .env
 .venv/
-
 # test / alternate-config outputs
 data_*/
 runs_*/

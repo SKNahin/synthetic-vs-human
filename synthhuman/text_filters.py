@@ -75,7 +75,7 @@ def rouge_l(a: str, b: str) -> float:
     return rouge_l_f1(rouge_tokenize(a), rouge_tokenize(b))
 
 
-# --------------------------------------------------------------------------- heuristics
+# heuristics
 def find_word_in_string(w: str, s: str) -> bool:
     return re.compile(r"\b({0})\b".format(re.escape(w)), flags=re.IGNORECASE).search(s) is not None
 
@@ -107,7 +107,7 @@ def heuristic_reject_reason(
     return None
 
 
-# --------------------------------------------------------------------------- dedup
+# dedup
 @dataclass
 class _Entry:
     text: str
@@ -182,7 +182,7 @@ class RougeLDeduper:
         return False, best, best_text
 
 
-# --------------------------------------------------------------------------- n-grams
+# n-grams
 def word_ngrams(text: str, n: int) -> set:
     toks = rouge_tokenize(text)
     if len(toks) < n:

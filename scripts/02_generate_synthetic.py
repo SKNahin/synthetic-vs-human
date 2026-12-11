@@ -83,7 +83,7 @@ def main():
         return
     timer = Timer()
 
-    # ------------------------------------------------------------------ data
+    # data
     seeds = read_jsonl(cfg.seeds_path)
     dist = read_json(cfg.dolly_dir / "category_distribution.json")
     human_counts = dist["human_counts"]
@@ -111,7 +111,7 @@ def main():
     if args.dedup_against_human:
         deduper.add_many(ex["instruction"] for ex in read_jsonl(cfg.human_path))
 
-    # ------------------------------------------------------------------ resume
+    # resume
     accepted_path = out_dir / "accepted_all.jsonl"
     stats_path = out_dir / "stats.json"
     accepted_by_cat = collections.defaultdict(list)
@@ -138,7 +138,7 @@ def main():
                 p.unlink()
     n_acc = sum(len(v) for v in accepted_by_cat.values())
 
-    # ------------------------------------------------------------------ engine
+    # engine
     backend_kwargs = dict(seed=cfg.seed, max_model_len=int(g.get("max_model_len", 8192)))
     if backend_name == "vllm":
         backend_kwargs.update(tensor_parallel_size=int(g.get("tensor_parallel_size", 1)),
@@ -270,7 +270,7 @@ def main():
             raise SystemExit(msg + " (increase generation.max_rounds or pass --allow_partial)")
         log.warning(msg)
 
-    # ------------------------------------------------------------------ split train / spare
+    # split train / spare
     train, spare = [], []
     for c in cats:
         rows = accepted_by_cat[c]

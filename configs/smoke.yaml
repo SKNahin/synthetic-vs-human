@@ -1,8 +1,4 @@
-# =============================================================================
-# SMOKE TEST  - exercises every stage of the pipeline in a few minutes on one
-# small GPU (or on CPU with GEN_BACKEND=hf). Numbers are meaningless; this only
-# verifies that the code, data paths and launchers work before burning GPU-hours.
-# =============================================================================
+# Smoke test config for verifying pipeline, paths, and launchers.
 name: smoke
 seed: 42
 extra_seeds: [43]

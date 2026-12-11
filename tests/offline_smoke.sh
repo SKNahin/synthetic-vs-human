@@ -30,6 +30,6 @@ EOF
 rm -rf data_offline runs_offline results_offline
 python scripts/01_prepare_data.py --config $CFG \
     --dolly_local tests/fixtures/dolly_mini.jsonl --ifeval_local tests/fixtures/ifeval_mini.jsonl
-KEEP_CHECKPOINTS=0 ../run_all.sh --study lora --config $CFG --backend mock --skip-check
+KEEP_CHECKPOINTS=0 ./run_all.sh --config $CFG --backend mock --skip-check
 echo
 echo "offline smoke test finished; see results_offline/summary.md"

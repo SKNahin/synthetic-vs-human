@@ -60,7 +60,7 @@ echo "=================================================================="
 echo "[$RUN_ID] model=$TARGET_HF data=$DATA seed=$SEED epochs=$EPOCHS gpus=$NGPU deepspeed=${DS:-none}"
 echo "=================================================================="
 
-# ---------------------------------------------------------------- train
+# train
 if [[ ! -f "$RUNS_DIR/$RUN_ID/.train_done" ]]; then
   TRAIN_ARGS=(scripts/06_finetune.py --config "$CONFIG" --model "$TARGET_HF" --data "$DATA" \
               --run_id "$RUN_ID" --seed "$SEED" --epochs "$EPOCHS")
@@ -74,7 +74,7 @@ else
   echo "[$RUN_ID] training already done"
 fi
 
-# ---------------------------------------------------------------- eval
+# eval
 EVAL_ARGS=(scripts/07_eval_ifeval.py --config "$CONFIG" --model "$TARGET_HF" --lora_adapter "$MODEL_DIR" --run_id "$RUN_ID" \
            --meta "target_hf=$TARGET_HF,seed=$SEED,data=$(basename "$DATA")" --also_squad)
 [[ -n "${EVAL_BACKEND:-}" ]] && EVAL_ARGS+=(--backend "$EVAL_BACKEND")
@@ -91,7 +91,7 @@ if [[ ! -f "$SQUAD_JSON" ]]; then
   python "${SQUAD_ARGS[@]}"
 fi
 
-# ---------------------------------------------------------------- cleanup
+# cleanup
 # No Trainer checkpoints are saved. Remove transient Trainer files while retaining
 # the small final adapter by default for additional evaluations.
 if [[ -f "$EVAL_JSON" && -f "$SQUAD_JSON" ]]; then

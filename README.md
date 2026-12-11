@@ -1,68 +1,65 @@
-# Synthetic vs. Human Instruction-Tuning Study
+# Does It Matter Who Writes the Instructions? (LoRA)
 
-This repository contains the full-parameter SFT and LoRA studies comparing synthetic Self-Instruct data against human-written instruction-tuning data across multiple generator and target model families.
+LoRA fine-tuning study comparing Self-Instruct synthetic data against human-written instruction data (Dolly-15k) across Qwen2.5 (3B/7B) and Llama 3 (3.2-3B / 3.1-8B).
 
-## Repository Structure
+- **Data**: 100 Dolly-15k seed examples, 2,000 human examples, and 2,000 two-stage vLLM synthetic examples per generator.
+- **Training**: LoRA adapters (`HF Transformers` + `DeepSpeed` ZeRO-2 for 7B/8B) across the 4x4 generator-target matrix, human baselines, contamination ablation, and 25/50/75% human-synthetic mixtures.
+- **Evaluation**: Official `google-research` IFEval (strict & loose) and SQuAD v2.
+
+## Repository Layout
 
 ```text
 .
-├── run_all.sh                  # Single entry point to run SFT and/or LoRA studies
-├── synth-vs-human/             # Full-parameter SFT study
-│   ├── configs/
-│   ├── scripts/
-│   ├── synthhuman/
-│   ├── tests/
-│   ├── README.md
-│   ├── report.md
-│   └── requirements.txt
-└── synth-vs-human-lora/        # LoRA fine-tuning study
-    ├── configs/
-    ├── scripts/
-    ├── synthhuman/
-    ├── tests/
-    ├── README.md
-    ├── paper.md
-    ├── paper_in_details.md
-    ├── requirements.txt
-    └── sitecustomize.py
+├── run_all.sh                  # End-to-end runner (idempotent; resumes from last completed step)
+├── requirements.txt
+├── sitecustomize.py            # B200 vLLM-LoRA compatibility patch
+├── configs/
+│   ├── full.yaml               # Full 4x4 experiment + ablations
+│   ├── fallback.yaml           # Single-GPU fallback
+│   ├── smoke.yaml              # Quick pipeline smoke test
+│   └── deepspeed/              # ZeRO configs
+├── scripts/                    # Pipeline steps (00_check_env.py .. 09_save_progress_summary.py)
+├── synthhuman/                 # Core library (config, prompts, filters, generation, scoring)
+└── tests/                      # Unit tests and offline smoke test
 ```
 
 ## Setup
 
-Install dependencies from the corresponding subproject's `requirements.txt`:
-
 ```bash
-pip install -r synth-vs-human/requirements.txt
-# or for LoRA:
-pip install -r synth-vs-human-lora/requirements.txt
+python -m venv .venv && source .venv/bin/activate
+pip install vllm
+pip install -r requirements.txt
+bash scripts/fetch_official_ifeval.sh
+
+export HF_TOKEN=hf_...          # required for gated Llama models
 ```
 
-Set `HF_TOKEN` if using gated Hugging Face checkpoints (e.g., Llama).
+Check your environment before running:
+
+```bash
+python scripts/00_check_env.py --config configs/full.yaml --check_models
+```
 
 ## Usage
 
-All experiments are launched from the repository root via `./run_all.sh`:
-
 ```bash
-# Run both SFT and LoRA studies end to end (configs/full.yaml)
-./run_all.sh
-
-# Run only the full-parameter SFT study
-./run_all.sh --study sft
-
-# Run only the LoRA study
-./run_all.sh --study lora
-
-# Run only LoRA seed 42
-./run_all.sh --study lora --seeds 42
-
-# Single-GPU fallback or smoke test
+./run_all.sh                              # run full study (configs/full.yaml)
+./run_all.sh --seeds 42                   # run only seed-42 matrix
 ./run_all.sh --config configs/fallback.yaml
 ./run_all.sh --config configs/smoke.yaml
-
-# Filter run groups or force re-execution
-./run_all.sh --groups main,seeds
-./run_all.sh --force
+./run_all.sh --groups main,seeds          # subset of run groups
+./run_all.sh --force                      # re-run completed steps
 ```
 
-See `./run_all.sh --help` for all options and environment variables.
+See `./run_all.sh --help` for all flags and environment variables (`HF_HOME`, `KEEP_CHECKPOINTS`, `CUDA_VISIBLE_DEVICES`, `TORCHRUN_ARGS`).
+
+## Tests
+
+```bash
+pytest tests/test_pipeline_units.py
+bash tests/offline_smoke.sh
+```
+
+## Outputs
+
+Runtime artifacts are git-ignored and written to `data/`, `runs/` (saved LoRA adapters), and `results/` (`summary.md`, `tables/`, `figures/`, `eval/`, `logs/`).

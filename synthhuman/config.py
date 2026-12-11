@@ -37,7 +37,7 @@ class Config:
             spec._is_large = spec.size_b > thr  # type: ignore[attr-defined]
             self.models[key] = spec
 
-    # ------------------------------------------------------------------ sections
+    # sections
     def __getitem__(self, k):
         return self.raw[k]
 
@@ -92,7 +92,7 @@ class Config:
     def targets(self) -> List[str]:
         return list(self.raw["targets"])
 
-    # ------------------------------------------------------------------ paths
+    # paths
     def _p(self, key: str) -> Path:
         p = Path(self.raw["paths"][key])
         return p if p.is_absolute() else (REPO_ROOT / p)
@@ -155,6 +155,10 @@ class Config:
     def eval_dir(self) -> Path:
         return self.results_dir / "eval"
 
+    @property
+    def squad_dir(self) -> Path:
+        return self.results_dir / "squad_v2"
+
     # dataset keys used in run ids ---------------------------------------------
     def dataset_path(self, data_key: str) -> Path:
         """Map a dataset key (human, syn-qwen3b, human-clean, mix-qwen3b-50 ...) to a file."""
@@ -168,7 +172,7 @@ class Config:
             return self.mixtures_dir / f"{data_key}.jsonl"
         raise KeyError(f"unknown dataset key: {data_key}")
 
-    # ------------------------------------------------------------------ misc
+    # misc
     def same_family(self, a: str, b: str) -> bool:
         return self.models[a].family == self.models[b].family
 

@@ -226,7 +226,7 @@ def hypothesis_tests(cfg, mat: pd.DataFrame, metric: str):
     return out
 
 
-# ----------------------------------------------------------------------------- figures
+# figures
 def make_figures(cfg, df, mats, deltas, mix, seeds_df, fig_dir: Path):
     import matplotlib
     matplotlib.use("Agg")
@@ -357,7 +357,7 @@ def _annotate(ax, m, fmt, light_thr):
             ax.text(j, i, fmt.format(v), ha="center", va="center", color=color, fontsize=9)
 
 
-# ----------------------------------------------------------------------------- summary
+# summary
 def write_summary(cfg, df, mats, deltas, seeds_df, contam, mix, hyps, path: Path):
     L = [f"# Results summary - `{cfg.name}`", ""]
     L.append(f"Evaluated runs: **{len(df)}** (groups: {df.group.value_counts().to_dict()})")
