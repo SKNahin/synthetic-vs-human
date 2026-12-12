@@ -11,6 +11,7 @@ LoRA fine-tuning study comparing Self-Instruct synthetic data against human-writ
 ```text
 .
 ├── run_all.sh                  # End-to-end runner (idempotent; resumes from last completed step)
+├── smoke_test.sh               # Fast end-to-end smoke test (< 10 min on 1 GPU)
 ├── requirements.txt
 ├── sitecustomize.py            # B200 vLLM-LoRA compatibility patch
 ├── configs/
@@ -53,11 +54,12 @@ python scripts/00_check_env.py --config configs/full.yaml --check_models
 
 See `./run_all.sh --help` for all flags and environment variables (`HF_HOME`, `KEEP_CHECKPOINTS`, `CUDA_VISIBLE_DEVICES`, `TORCHRUN_ARGS`).
 
-## Tests
+## Smoke Test (< 10 min) & Unit Tests
 
 ```bash
+./smoke_test.sh                     # < 10 min single-GPU end-to-end test (writes results_smoke/summary.md)
+./smoke_test.sh --offline           # offline smoke test with tiny random model and mock backend
 pytest tests/test_pipeline_units.py
-bash tests/offline_smoke.sh
 ```
 
 ## Outputs
