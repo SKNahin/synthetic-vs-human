@@ -7,6 +7,7 @@ results/*
 !results/summary.md
 !results/tables/
 !results/contamination/
+results/contamination/.done
 third_party/instruction_following_eval/
 hf_cache/
 triton_cache/

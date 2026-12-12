@@ -1,0 +1,75 @@
+{
+  "config": "full",
+  "n_ifeval_prompts": 541,
+  "rouge_threshold": 0.7,
+  "ngram": 13,
+  "datasets": {
+    "human": {
+      "n_train": 2000,
+      "n_flagged": 2,
+      "frac_flagged": 0.001,
+      "flag_kinds": {
+        "13-gram": 2
+      },
+      "n_spare": 300,
+      "n_spare_flagged": 0,
+      "n_replaced": 2,
+      "n_unfilled": 0,
+      "clean_path": "/blue/anshumanc.usf/shahriarkabir.usf/Generative_AI/project/synth-vs-human-lora/data/clean/human-clean.jsonl",
+      "clean_identical_to_original": false,
+      "max_rouge_l_observed": 0
+    },
+    "syn-qwen3b": {
+      "n_train": 2000,
+      "n_flagged": 0,
+      "frac_flagged": 0.0,
+      "flag_kinds": {},
+      "n_spare": 300,
+      "n_spare_flagged": 0,
+      "n_replaced": 0,
+      "n_unfilled": 0,
+      "clean_path": "/blue/anshumanc.usf/shahriarkabir.usf/Generative_AI/project/synth-vs-human-lora/data/clean/syn-qwen3b-clean.jsonl",
+      "clean_identical_to_original": true,
+      "max_rouge_l_observed": 0.0
+    },
+    "syn-qwen7b": {
+      "n_train": 2000,
+      "n_flagged": 0,
+      "frac_flagged": 0.0,
+      "flag_kinds": {},
+      "n_spare": 300,
+      "n_spare_flagged": 0,
+      "n_replaced": 0,
+      "n_unfilled": 0,
+      "clean_path": "/blue/anshumanc.usf/shahriarkabir.usf/Generative_AI/project/synth-vs-human-lora/data/clean/syn-qwen7b-clean.jsonl",
+      "clean_identical_to_original": true,
+      "max_rouge_l_observed": 0.0
+    },
+    "syn-llama3b": {
+      "n_train": 2000,
+      "n_flagged": 0,
+      "frac_flagged": 0.0,
+      "flag_kinds": {},
+      "n_spare": 300,
+      "n_spare_flagged": 0,
+      "n_replaced": 0,
+      "n_unfilled": 0,
+      "clean_path": "/blue/anshumanc.usf/shahriarkabir.usf/Generative_AI/project/synth-vs-human-lora/data/clean/syn-llama3b-clean.jsonl",
+      "clean_identical_to_original": true,
+      "max_rouge_l_observed": 0.0
+    },
+    "syn-llama8b": {
+      "n_train": 2000,
+      "n_flagged": 0,
+      "frac_flagged": 0.0,
+      "flag_kinds": {},
+      "n_spare": 300,
+      "n_spare_flagged": 0,
+      "n_replaced": 0,
+      "n_unfilled": 0,
+      "clean_path": "/blue/anshumanc.usf/shahriarkabir.usf/Generative_AI/project/synth-vs-human-lora/data/clean/syn-llama8b-clean.jsonl",
+      "clean_identical_to_original": true,
+      "max_rouge_l_observed": 0.0
+    }
+  }
+}

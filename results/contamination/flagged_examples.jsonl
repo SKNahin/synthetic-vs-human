@@ -1,0 +1,2 @@
+{"id": "dolly-11318", "kind": "13-gram", "field": "instruction+input", "max_rouge_l": null, "ifeval_key_index": 217, "instruction": "Based on the reference text, what were the main countries and alliances of World War II?", "dataset": "human"}
+{"id": "dolly-12133", "kind": "13-gram", "field": "instruction+input", "max_rouge_l": null, "ifeval_key_index": 217, "instruction": "When did WWII begin?", "dataset": "human"}

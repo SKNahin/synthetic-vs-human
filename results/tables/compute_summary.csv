@@ -1,0 +1,44 @@
+run_id,group,target,data_key,seed,global_steps,train_runtime_s,sec_per_step,world_size,gpu_name
+llama3b__base,base,llama3b,base,,,,,,
+llama3b__human-clean__s42,contam,llama3b,human-clean,42.0,96.0,141.7444236278534,1.4765044127901394,2.0,NVIDIA B200
+llama3b__human__s42,main,llama3b,human,42.0,48.0,219.1918179988861,4.566496208310127,1.0,NVIDIA B200
+llama3b__mix-llama3b-25__s42,mixture,llama3b,mix-llama3b-25,42.0,96.0,133.58807635307312,1.3915424620111783,2.0,NVIDIA B200
+llama3b__mix-llama3b-50__s42,mixture,llama3b,mix-llama3b-50,42.0,96.0,129.01357698440552,1.3438914269208908,2.0,NVIDIA B200
+llama3b__mix-llama3b-75__s42,mixture,llama3b,mix-llama3b-75,42.0,96.0,113.72353005409241,1.1846201047301292,2.0,NVIDIA B200
+llama3b__syn-llama3b__s42,main,llama3b,syn-llama3b,42.0,48.0,156.00482153892517,3.2501004487276077,1.0,NVIDIA B200
+llama3b__syn-llama8b__s42,main,llama3b,syn-llama8b,42.0,96.0,101.71155643463135,1.0594953795274098,2.0,NVIDIA B200
+llama3b__syn-qwen3b__s42,main,llama3b,syn-qwen3b,42.0,48.0,127.45216178894043,2.6552533706029258,1.0,NVIDIA B200
+llama3b__syn-qwen7b__s42,main,llama3b,syn-qwen7b,42.0,48.0,113.84273838996887,2.371723716457685,1.0,NVIDIA B200
+llama8b__base,base,llama8b,base,,,,,,
+llama8b__human-clean__s42,contam,llama8b,human-clean,42.0,96.0,243.51191329956055,2.536582430203756,2.0,NVIDIA B200
+llama8b__human__s42,main,llama8b,human,42.0,96.0,244.94369053840637,2.551496776441733,2.0,NVIDIA B200
+llama8b__syn-llama3b__s42,main,llama8b,syn-llama3b,42.0,96.0,169.38902616500854,1.7644690225521724,2.0,NVIDIA B200
+llama8b__syn-llama8b__s42,main,llama8b,syn-llama8b,42.0,96.0,168.2671720981598,1.7527830426891644,2.0,NVIDIA B200
+llama8b__syn-qwen3b__s42,main,llama8b,syn-qwen3b,42.0,96.0,128.80086994171143,1.341675728559494,2.0,NVIDIA B200
+llama8b__syn-qwen7b__s42,main,llama8b,syn-qwen7b,42.0,96.0,112.56042742729187,1.1725044523676236,2.0,NVIDIA B200
+qwen3b__base,base,qwen3b,base,,,,,,
+qwen3b__human-clean__s42,contam,qwen3b,human-clean,42.0,96.0,148.74010014533997,1.5493760431806247,2.0,NVIDIA B200
+qwen3b__human__s42,main,qwen3b,human,42.0,48.0,243.5247666835785,5.073432639241219,1.0,NVIDIA B200
+qwen3b__human__s43,unknown,qwen3b,human,43.0,96.0,149.9502773284912,1.5619820555051167,2.0,NVIDIA B200
+qwen3b__mix-qwen3b-25__s42,mixture,qwen3b,mix-qwen3b-25,42.0,96.0,138.63362789154053,1.4441002905368805,2.0,NVIDIA B200
+qwen3b__mix-qwen3b-50__s42,mixture,qwen3b,mix-qwen3b-50,42.0,96.0,123.55073595046997,1.2869868328173955,2.0,NVIDIA B200
+qwen3b__mix-qwen3b-75__s42,mixture,qwen3b,mix-qwen3b-75,42.0,96.0,107.65363907814026,1.1213920737306278,2.0,NVIDIA B200
+qwen3b__syn-llama3b__s42,main,qwen3b,syn-llama3b,42.0,48.0,174.75762295722961,3.64078381160895,1.0,NVIDIA B200
+qwen3b__syn-llama8b__s42,main,qwen3b,syn-llama8b,42.0,48.0,177.0448215007782,3.6884337812662125,1.0,NVIDIA B200
+qwen3b__syn-qwen3b__s42,main,qwen3b,syn-qwen3b,42.0,48.0,144.83664917945862,3.0174301912387214,1.0,NVIDIA B200
+qwen3b__syn-qwen7b__s42,main,qwen3b,syn-qwen7b,42.0,48.0,132.53375434875488,2.7611198822657266,1.0,NVIDIA B200
+qwen7b__base,base,qwen7b,base,,,,,,
+qwen7b__human-clean__s42,contam,qwen7b,human-clean,42.0,96.0,214.62023305892944,2.2356274276971817,2.0,NVIDIA B200
+qwen7b__human__s42,main,qwen7b,human,42.0,96.0,217.59071111679077,2.2665699074665704,2.0,NVIDIA B200
+qwen7b__syn-llama3b__s42,main,qwen7b,syn-llama3b,42.0,96.0,151.6726849079132,1.579923801124096,2.0,NVIDIA B200
+qwen7b__syn-llama8b__s42,main,qwen7b,syn-llama8b,42.0,96.0,149.71791458129883,1.5595616102218628,2.0,NVIDIA B200
+qwen7b__syn-qwen3b__s42,main,qwen7b,syn-qwen3b,42.0,96.0,118.15699601173401,1.2308020417888959,2.0,NVIDIA B200
+qwen7b__syn-qwen7b__s42,main,qwen7b,syn-qwen7b,42.0,96.0,100.68377614021301,1.0487893347938855,2.0,NVIDIA B200
+qwen3b__syn-qwen3b-clean__s42,contam,qwen3b,syn-qwen3b-clean,42.0,48.0,144.83664917945862,3.0174301912387214,1.0,NVIDIA B200
+qwen3b__syn-qwen7b-clean__s42,contam,qwen3b,syn-qwen7b-clean,42.0,48.0,132.53375434875488,2.7611198822657266,1.0,NVIDIA B200
+llama3b__syn-llama3b-clean__s42,contam,llama3b,syn-llama3b-clean,42.0,48.0,156.00482153892517,3.2501004487276077,1.0,NVIDIA B200
+llama3b__syn-llama8b-clean__s42,contam,llama3b,syn-llama8b-clean,42.0,96.0,101.71155643463135,1.0594953795274098,2.0,NVIDIA B200
+qwen7b__syn-qwen3b-clean__s42,contam,qwen7b,syn-qwen3b-clean,42.0,96.0,118.15699601173401,1.2308020417888959,2.0,NVIDIA B200
+qwen7b__syn-qwen7b-clean__s42,contam,qwen7b,syn-qwen7b-clean,42.0,96.0,100.68377614021301,1.0487893347938855,2.0,NVIDIA B200
+llama8b__syn-llama3b-clean__s42,contam,llama8b,syn-llama3b-clean,42.0,96.0,169.38902616500854,1.7644690225521724,2.0,NVIDIA B200
+llama8b__syn-llama8b-clean__s42,contam,llama8b,syn-llama8b-clean,42.0,96.0,168.2671720981598,1.7527830426891644,2.0,NVIDIA B200

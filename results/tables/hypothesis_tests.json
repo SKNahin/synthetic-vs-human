@@ -1,0 +1,72 @@
+[
+  {
+    "metric": "prompt_strict",
+    "H1_targets_evaluated": 4,
+    "H1_targets_worse_with_every_synthetic_set": 0,
+    "H1_not_supported": false,
+    "H2_targets_evaluated": 4,
+    "H2_targets_where_cross_family_>=_same_family": 0,
+    "H2_not_supported": false,
+    "H2_details": {
+      "qwen3b": {
+        "same_family_mean": 0.6041281577325939,
+        "cross_family_mean": 0.5908810844115835,
+        "best_same": 0.609981515711645,
+        "best_cross": 0.5914972273567467
+      },
+      "llama3b": {
+        "same_family_mean": 0.6839186691312384,
+        "cross_family_mean": 0.5360443622920518,
+        "best_same": 0.6888478126925447,
+        "best_cross": 0.5643869377695625
+      },
+      "qwen7b": {
+        "same_family_mean": 0.6617375231053604,
+        "cross_family_mean": 0.6176833025261861,
+        "best_same": 0.7036352433764633,
+        "best_cross": 0.6216882316697474
+      },
+      "llama8b": {
+        "same_family_mean": 0.7378311768330252,
+        "cross_family_mean": 0.6102895871842267,
+        "best_same": 0.7634011090573013,
+        "best_cross": 0.6346272335181762
+      }
+    }
+  },
+  {
+    "metric": "inst_strict",
+    "H1_targets_evaluated": 4,
+    "H1_targets_worse_with_every_synthetic_set": 0,
+    "H1_not_supported": false,
+    "H2_targets_evaluated": 4,
+    "H2_targets_where_cross_family_>=_same_family": 0,
+    "H2_not_supported": false,
+    "H2_details": {
+      "qwen3b": {
+        "same_family_mean": 0.6954436450839329,
+        "cross_family_mean": 0.6864508393285371,
+        "best_same": 0.7006394884092726,
+        "best_cross": 0.687849720223821
+      },
+      "llama3b": {
+        "same_family_mean": 0.7705835331734612,
+        "cross_family_mean": 0.6386890487609912,
+        "best_same": 0.7781774580335732,
+        "best_cross": 0.6630695443645084
+      },
+      "qwen7b": {
+        "same_family_mean": 0.7488009592326139,
+        "cross_family_mean": 0.7092326139088729,
+        "best_same": 0.7853717026378897,
+        "best_cross": 0.7114308553157475
+      },
+      "llama8b": {
+        "same_family_mean": 0.8107513988808952,
+        "cross_family_mean": 0.7084332533972821,
+        "best_same": 0.8301358912869704,
+        "best_cross": 0.7202238209432453
+      }
+    }
+  }
+]

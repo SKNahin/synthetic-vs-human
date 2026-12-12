@@ -20,6 +20,7 @@ LoRA fine-tuning study comparing Self-Instruct synthetic data against human-writ
 │   ├── smoke.yaml              # Quick pipeline smoke test
 │   └── deepspeed/              # ZeRO configs
 ├── scripts/                    # Pipeline steps (00_check_env.py .. 09_save_progress_summary.py)
+├── slurm/                      # HiPerGator Slurm job scripts (run_full.slurm, run_smoke.slurm)
 ├── synthhuman/                 # Core library (config, prompts, filters, generation, scoring)
 └── tests/                      # Unit tests and offline smoke test
 ```
@@ -69,6 +70,8 @@ The full study ran on NVIDIA B200 GPUs; `configs/fallback.yaml` is the single-GP
 ./run_all.sh --config configs/smoke.yaml
 ./run_all.sh --groups main,seeds          # subset of run groups
 ./run_all.sh --force                      # re-run completed steps
+sbatch slurm/run_full.slurm               # submit full study on HiPerGator (2x B200)
+sbatch slurm/run_smoke.slurm              # submit < 10 min smoke test on HiPerGator (1x B200)
 ```
 
 See `./run_all.sh --help` for all flags and environment variables (`HF_HOME`, `KEEP_CHECKPOINTS`, `CUDA_VISIBLE_DEVICES`, `TORCHRUN_ARGS`).

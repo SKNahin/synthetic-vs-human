@@ -1,0 +1,6 @@
+,n_train,n_flagged,frac_flagged,flag_kinds,n_spare,n_spare_flagged,n_replaced,n_unfilled,clean_path,clean_identical_to_original,max_rouge_l_observed
+human,2000,2,0.001,{'13-gram': 2},300,0,2,0,/blue/anshumanc.usf/shahriarkabir.usf/Generative_AI/project/synth-vs-human-lora/data/clean/human-clean.jsonl,False,0.0
+syn-qwen3b,2000,0,0.0,{},300,0,0,0,/blue/anshumanc.usf/shahriarkabir.usf/Generative_AI/project/synth-vs-human-lora/data/clean/syn-qwen3b-clean.jsonl,True,0.0
+syn-qwen7b,2000,0,0.0,{},300,0,0,0,/blue/anshumanc.usf/shahriarkabir.usf/Generative_AI/project/synth-vs-human-lora/data/clean/syn-qwen7b-clean.jsonl,True,0.0
+syn-llama3b,2000,0,0.0,{},300,0,0,0,/blue/anshumanc.usf/shahriarkabir.usf/Generative_AI/project/synth-vs-human-lora/data/clean/syn-llama3b-clean.jsonl,True,0.0
+syn-llama8b,2000,0,0.0,{},300,0,0,0,/blue/anshumanc.usf/shahriarkabir.usf/Generative_AI/project/synth-vs-human-lora/data/clean/syn-llama8b-clean.jsonl,True,0.0
