@@ -22,7 +22,7 @@ fi
 # A manifest may have been produced on a two-GPU node and resumed on a
 # one-GPU allocation.  Cap the launcher at what this job can actually see.
 VISIBLE_GPUS="${AVAILABLE_GPU_COUNT:-$(python -c 'import torch; print(torch.cuda.device_count() if torch.cuda.is_available() else 0)')}"
-if [[ "$VISIBLE_GPUS" -lt 1 ]]; then
+if [[ "$VISIBLE_GPUS" -lt 1 && "${EVAL_BACKEND:-}" != "mock" ]]; then   # mock backend = CPU offline smoke test
   echo "[$RUN_ID] ERROR: no CUDA GPU is visible" >&2
   exit 1
 fi

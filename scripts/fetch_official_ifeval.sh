@@ -4,7 +4,9 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEST="$ROOT/third_party/instruction_following_eval"
-BASE="https://raw.githubusercontent.com/google-research/google-research/master/instruction_following_eval"
+# Pinned upstream commit (last change to instruction_following_eval: 2026-07-22, before our runs).
+IFEVAL_COMMIT="${IFEVAL_COMMIT:-e6890f85757dd84e27ca6df2dd30651dafad28e0}"
+BASE="https://raw.githubusercontent.com/google-research/google-research/${IFEVAL_COMMIT}/instruction_following_eval"
 mkdir -p "$DEST"
 for f in instructions.py instructions_registry.py instructions_util.py evaluation_lib.py; do
   if [[ -s "$DEST/$f" ]]; then
@@ -16,9 +18,9 @@ for f in instructions.py instructions_registry.py instructions_util.py evaluatio
 done
 # package marker + licence note
 [[ -f "$DEST/__init__.py" ]] || echo '"""Official IFEval evaluator (google-research), fetched by scripts/fetch_official_ifeval.sh"""' > "$DEST/__init__.py"
-[[ -f "$DEST/LICENSE_NOTE.txt" ]] || cat > "$DEST/LICENSE_NOTE.txt" <<'EOF'
+[[ -f "$DEST/LICENSE_NOTE.txt" ]] || cat > "$DEST/LICENSE_NOTE.txt" <<EOF
 These files are copied unmodified from
-https://github.com/google-research/google-research/tree/master/instruction_following_eval
+https://github.com/google-research/google-research/tree/${IFEVAL_COMMIT}/instruction_following_eval
 and are licensed under the Apache License 2.0 (Copyright 2024 The Google Research Authors).
 EOF
 # nltk punkt models used by instructions_util.count_sentences

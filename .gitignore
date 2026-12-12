@@ -2,7 +2,11 @@
 pdfs/
 data/
 runs/
-results/
+# keep small result tables in git so the report numbers can be checked; ignore the bulky rest
+results/*
+!results/summary.md
+!results/tables/
+!results/contamination/
 third_party/instruction_following_eval/
 hf_cache/
 triton_cache/

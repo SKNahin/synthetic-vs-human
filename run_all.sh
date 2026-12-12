@@ -51,7 +51,7 @@ export KEEP_CHECKPOINTS="${KEEP_CHECKPOINTS:-1}"
 export PYTHONUNBUFFERED=1
 export TOKENIZERS_PARALLELISM=false
 export AVAILABLE_GPU_COUNT="$(python -c 'import torch; print(torch.cuda.device_count() if torch.cuda.is_available() else 0)')"
-if [[ "$AVAILABLE_GPU_COUNT" -lt 1 ]]; then
+if [[ "$AVAILABLE_GPU_COUNT" -lt 1 && "$BACKEND" != "mock" ]]; then   # the mock backend (offline smoke test) runs on CPU
   echo "ERROR: no CUDA GPU is visible. Set CUDA_VISIBLE_DEVICES or request a GPU allocation." >&2
   exit 1
 fi

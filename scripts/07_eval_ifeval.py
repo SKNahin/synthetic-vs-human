@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Step 7 - IFEval evaluation of one model (proposal Sec. 5).
 
-Generates a greedy response for every IFEval prompt with vLLM (the model's chat
+Samples `evaluation.n_trials` responses (T=`sampling_temperature`, top-p=`sampling_top_p`) per IFEval prompt with vLLM (the model's chat
 template is applied, max 1280 new tokens as in lm-eval-harness) and scores the
 responses with the public IFEval checkers:
   strict / loose x prompt-level / instruction-level accuracy.
@@ -166,7 +166,7 @@ def main():
         "evaluation_protocol": protocol, "tier0_strict": scored["tier0_strict"], "tier0_loose": scored["tier0_loose"],
         "tier1_strict": scored["tier1_strict"], "evaluator": scored["evaluator"], "meta": meta,
         "generation_time_s": gen_time, "total_time_s": timer.elapsed(),
-        "max_new_tokens": ev.get("max_new_tokens", 1280), "decoding": "greedy",
+        "max_new_tokens": ev.get("max_new_tokens", 1280), "decoding": f"sampling(T={temperature}, top_p={top_p}) x {n_trials} trials",
         "per_example": scored["per_example"],
     }
     write_json(out_json, result)

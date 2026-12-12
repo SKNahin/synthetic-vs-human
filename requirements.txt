@@ -1,34 +1,37 @@
-# ---- Core (install vLLM FIRST; it pins compatible torch/transformers versions) ----
-# pip install vllm            # see README for the recommended install order
-vllm>=0.6.0
-torch>=2.4
-transformers>=4.45
-accelerate>=1.0
-datasets>=2.20
-deepspeed>=0.15
-peft>=0.13
-huggingface_hub>=0.25
-sentencepiece
-safetensors
+# Pinned versions. This exact set was installed from scratch (Python 3.11) and passes ./smoke_test.sh and
+# ./smoke_test.sh --offline. Install vLLM first: it pins its compatible torch build.
+#   pip install vllm==0.12.0 && pip install -r requirements.txt
+# Unpinned vLLM (0.35 at the time of writing) JIT-compiles flashinfer kernels with the system nvcc and
+# fails on older CUDA toolkits, so keep this pin.
+
+# ---- Core ----
+vllm==0.12.0
+torch==2.9.0
+transformers==4.57.6
+accelerate==1.16.0
+datasets==5.0.1
+deepspeed==0.20.3
+peft==0.22.0
+huggingface_hub==0.36.2
+sentencepiece==0.2.3
+safetensors==0.8.0
 
 # ---- Self-Instruct filtering / contamination ----
-rouge-score>=0.1.2
-nltk>=3.9
+rouge-score==0.1.2
+nltk==3.10.4
 
 # ---- IFEval evaluator dependencies (google-research/instruction_following_eval) ----
-absl-py
-langdetect
-immutabledict
+absl-py==2.5.1
+langdetect==1.0.9
+immutabledict==4.3.1
 
 # ---- Analysis ----
-pandas
-numpy
-matplotlib
-seaborn
-pyyaml
-tqdm
+pandas==3.1.2
+numpy==2.2.6
+matplotlib==3.11.2
+seaborn==0.13.2
+pyyaml==6.0.4
+tqdm==4.70.1
 
-# ---- Optional ----
-# bitsandbytes>=0.43   # for --optim adamw_bnb_8bit on smaller GPUs
-# lm_eval[ifeval]      # alternative IFEval scorer / cross-check
-pytest
+# ---- Tests ----
+pytest==9.2.0

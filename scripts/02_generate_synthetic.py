@@ -266,7 +266,7 @@ def main():
     rem = remaining()
     if any(rem.values()):
         msg = f"quota not met after {round_idx} rounds: remaining {rem}"
-        if not args.allow_partial:
+        if not (args.allow_partial or bool(g.get("allow_partial", False))):
             raise SystemExit(msg + " (increase generation.max_rounds or pass --allow_partial)")
         log.warning(msg)
 

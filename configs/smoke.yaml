@@ -37,7 +37,8 @@ generation:
   max_model_len: 4096
   batch_size: 32
   overshoot: 2.0
-  max_rounds: 12
+  max_rounds: 40
+  allow_partial: true   # smoke test: a 0.5B generator may leave a category a few examples short
   gpu_memory_utilization: 0.60
   tensor_parallel_size: 1
   rouge_threshold: 0.7

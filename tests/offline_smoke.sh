@@ -4,7 +4,7 @@
 #   * uses the fixture datasets in tests/fixtures/ instead of Dolly / IFEval
 #   * uses the `mock` generation backend for Self-Instruct + IFEval generation
 #   * really runs 06_finetune.py (HF Trainer, CPU) on the tiny model
-# Takes ~2-5 minutes on a laptop.  Usage:  bash tests/offline_smoke.sh
+# Runs on CPU (CUDA_VISIBLE_DEVICES="" works); ~2-5 minutes.  Usage:  bash tests/offline_smoke.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"

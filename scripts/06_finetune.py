@@ -3,13 +3,15 @@
 
 Hugging Face Transformers ``Trainer``; identical hyper-parameters across data
 conditions for a given target:
-  2 epochs, global batch 16 (-> 250 optimisation steps for 2,000 examples),
-  lr 1e-5 cosine, 3% warm-up, bf16 autocast, gradient checkpointing,
+  all values come from the ``training`` block of the config.  configs/full.yaml:
+  LoRA r=16, alpha=32, dropout 0.05 on q/k/v/o/gate/up/down projections,
+  3 epochs, global batch 64,
+  lr 1e-4 cosine, 3% warm-up, bf16, gradient checkpointing,
   loss only on the assistant turn, max sequence length 2048.
 
 Single GPU:  python scripts/06_finetune.py --config configs/full.yaml --model Qwen/Qwen2.5-3B-Instruct \
                  --data data/dolly/human_2000.jsonl --run_id qwen3b__human__s42 --seed 42
-Multi GPU :  torchrun --nproc_per_node 2 scripts/06_finetune.py ... --deepspeed configs/deepspeed/zero3.json
+Multi GPU :  torchrun --nproc_per_node 2 scripts/06_finetune.py ...    # (DeepSpeed optional; not used for the reported runs)
 
 Output: <runs_dir>/<run_id>/model/ (final LoRA adapter + tokenizer only) and
 train_summary.json. No optimizer, scheduler, or intermediate training state is saved.

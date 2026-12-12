@@ -115,7 +115,7 @@ def test_configs_load_and_key_conditions():
     assert cfg.key_conditions("qwen3b") == ["human", "syn-qwen3b", "syn-qwen7b"]
     assert cfg.key_conditions("llama8b") == ["human", "syn-llama3b", "syn-llama8b"]
     assert cfg.models["qwen7b"].is_large and not cfg.models["qwen3b"].is_large
-    assert cfg.all_seeds == [42, 43, 44]
+    assert cfg.all_seeds == [42]   # full.yaml trains each condition once (extra_seeds: [])
 
 
 def test_manifest_counts_full_config(tmp_path):
@@ -129,7 +129,7 @@ def test_manifest_counts_full_config(tmp_path):
     groups = {}
     for r in rows:
         groups[r[-1]] = groups.get(r[-1], 0) + 1
-    assert groups == {"main": 20, "contam": 12, "seeds": 24, "mixture": 18}, groups
+    assert groups == {"main": 20, "contam": 12, "mixture": 6}, groups
 
 
 # ----------------------------------------------------------------------------- IFEval scoring
